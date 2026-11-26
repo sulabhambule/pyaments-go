@@ -31,7 +31,7 @@ func main() {
 	}
 
 	// signnal.notify gives the context that get canceled when the processes
-	// recieves  an interrupt, whihc is CTRL C in a termal or SIGTERM ( in docker and k8s )
+	// recieves an interrupt, which is CTRL C in a terminal or SIGTERM (in docker & k8s )
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -44,10 +44,12 @@ func main() {
 		}
 	}()
 
-	<-ctx.Done()
+	<-ctx.Done() // the main goroutine block here until it recieve the channle
+	// ctx.Done() returns the closed channel and <- waits to recieve that closed channle due to interrupt
 	logger.Info("Shutting down gracefully")
 
 	shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	// this context limit how long the shutdown context allowed to wait
 	defer cancel()
 
 	if err := srv.Shutdown(shutdownCtx); err != nil {
