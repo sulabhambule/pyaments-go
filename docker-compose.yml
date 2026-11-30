@@ -1,0 +1,52 @@
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: payments-postgres
+    environment: 
+      POSTGRES_USER: payments
+      POSTGRES_PASSWORD: payments
+      POSTGRES_DB: payments
+    ports: 
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payments"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    
+  redis: 
+    image: redis:8-alpine
+    container_name: payments-redis
+    ports:
+      - "6379:6379"
+    
+
+  nats: 
+    image: nats:2.11-alpine
+    container_name: paymets-nats
+    command: ["-js", "-m", "8222"] 
+    # -js enabeles jetstream | -m enables http monotoring | 
+    # use 8222 for the monitoring endpoint
+    ports: 
+      - "4222:4222"  # NATS client communication
+      - "8222:8222"   # HTTP monitoring
+
+volumes:
+  pgdata:
+
+
+
+# commands to check our container are ok and healthy
+# docker compose exec postgres pg_isready -U payments
+  #/run/postgresql:5432 - accepting connections
+# docker compose exec redis redis-cli ping
+#   PONG
+# curl -s localhost:8222/healthz
+# {"status":"ok"}%                                                                                                
+
+
+# docker compose down (stops and remove the contains but volume remains)
+# docker compose down -v (remove the volumes too)
